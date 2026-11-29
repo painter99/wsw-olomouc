@@ -1,4 +1,4 @@
-# CI run 132 — commit 589cba3 — main
+# CI run 134 — commit c89392a — main
 
 ===== build_output.txt =====
 Downloading https://services.gradle.org/distributions/gradle-8.9-bin.zip
@@ -17,6 +17,7 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig
 > Task :app:generateDebugResValues
 > Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
@@ -28,9 +29,9 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugResources
 > Task :app:kspDebugKotlin
@@ -55,14 +56,15 @@ w: file:///home/runner/work/wsw-olomouc/wsw-olomouc/app/src/test/java/io/github/
 > Task :app:transformDebugUnitTestClassesWithAsm
 > Task :app:testDebugUnitTest
 
-BUILD SUCCESSFUL in 2m 6s
-30 actionable tasks: 30 executed
+BUILD SUCCESSFUL in 1m 44s
+31 actionable tasks: 31 executed
 
 ===== apk_build_output.txt =====
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig UP-TO-DATE
 > Task :app:checkDebugAarMetadata UP-TO-DATE
 > Task :app:generateDebugResValues UP-TO-DATE
 > Task :app:mapDebugSourceSetPaths UP-TO-DATE
@@ -96,12 +98,12 @@ BUILD SUCCESSFUL in 2m 6s
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs
 > Task :app:mergeLibDexDebug
+> Task :app:mergeDebugJavaResource
 > Task :app:mergeProjectDexDebug
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
 
-> Task :app:mergeDebugJavaResource
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -110,26 +112,29 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 56s
-40 actionable tasks: 19 executed, 21 up-to-date
+BUILD SUCCESSFUL in 44s
+41 actionable tasks: 19 executed, 22 up-to-date
 
 ===== junit summary =====
-<testsuite name="io.github.painter99.wswolomouc.SourcesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:25" hostname="runnervm8k3b6" time="0.067">
-<testsuite name="io.github.painter99.wswolomouc.data.ChmuDataSourceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:25" hostname="runnervm8k3b6" time="0.773">
-<testsuite name="io.github.painter99.wswolomouc.data.ChmuJsonParserTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.035">
-<testsuite name="io.github.painter99.wswolomouc.data.CustomClientrawParserTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.017">
-<testsuite name="io.github.painter99.wswolomouc.data.InfopocasiDataSourceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.051">
-<testsuite name="io.github.painter99.wswolomouc.data.RateLimitStoreKeysTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.002">
-<testsuite name="io.github.painter99.wswolomouc.data.StationMeasurementMapperTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.001">
-<testsuite name="io.github.painter99.wswolomouc.data.WeatherRepositoryTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.046">
-<testsuite name="io.github.painter99.wswolomouc.sync.SyncScheduleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.001">
-<testsuite name="io.github.painter99.wswolomouc.ui.FeelsLikeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.001">
-<testsuite name="io.github.painter99.wswolomouc.ui.FormatTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.041">
-<testsuite name="io.github.painter99.wswolomouc.ui.MainUiStateMapperTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.003">
-<testsuite name="io.github.painter99.wswolomouc.ui.MainViewModelTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.206">
-<testsuite name="io.github.painter99.wswolomouc.ui.RelativeTimeFormatterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.004">
-<testsuite name="io.github.painter99.wswolomouc.ui.ThemeModeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.0">
-<testsuite name="io.github.painter99.wswolomouc.ui.TrendTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.003">
-<testsuite name="io.github.painter99.wswolomouc.widget.WidgetLayoutTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.011">
-<testsuite name="io.github.painter99.wswolomouc.widget.WidgetPaletteTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.003">
-<testsuite name="io.github.painter99.wswolomouc.widget.WidgetSynthesisTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-21T06:21:26" hostname="runnervm8k3b6" time="0.002">
+<testsuite name="io.github.painter99.wswolomouc.SourcesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.051">
+<testsuite name="io.github.painter99.wswolomouc.data.ChmuDataSourceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.608">
+<testsuite name="io.github.painter99.wswolomouc.data.ChmuJsonParserTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.015">
+<testsuite name="io.github.painter99.wswolomouc.data.CustomClientrawParser20261129Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.014">
+<testsuite name="io.github.painter99.wswolomouc.data.CustomClientrawParserTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.007">
+<testsuite name="io.github.painter99.wswolomouc.data.InfopocasiDataSourceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.042">
+<testsuite name="io.github.painter99.wswolomouc.data.RateLimitStoreKeysTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.data.StationMeasurementMapperTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.data.WeatherRepositoryTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.034">
+<testsuite name="io.github.painter99.wswolomouc.sync.SyncScheduleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.ui.FeelsLikeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.ui.FormatTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.027">
+<testsuite name="io.github.painter99.wswolomouc.ui.MainUiStateMapperTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.003">
+<testsuite name="io.github.painter99.wswolomouc.ui.MainViewModelTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:58" hostname="runnervm3lb7s" time="0.232">
+<testsuite name="io.github.painter99.wswolomouc.ui.RelativeTimeFormatterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.003">
+<testsuite name="io.github.painter99.wswolomouc.ui.ThemeModeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.0">
+<testsuite name="io.github.painter99.wswolomouc.ui.TrendTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.003">
+<testsuite name="io.github.painter99.wswolomouc.update.AppVersionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.update.ReleaseJsonTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.widget.WidgetLayoutTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.009">
+<testsuite name="io.github.painter99.wswolomouc.widget.WidgetPaletteTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.002">
+<testsuite name="io.github.painter99.wswolomouc.widget.WidgetSynthesisTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:42:59" hostname="runnervm3lb7s" time="0.0">

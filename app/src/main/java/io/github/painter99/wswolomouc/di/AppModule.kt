@@ -7,6 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.painter99.wswolomouc.BuildConfig
 import io.github.painter99.wswolomouc.data.ChmuDataSource
 import io.github.painter99.wswolomouc.data.DataStoreRateLimitStore
 import io.github.painter99.wswolomouc.data.InfopocasiDataSource
@@ -14,6 +15,9 @@ import io.github.painter99.wswolomouc.data.RateLimitStore
 import io.github.painter99.wswolomouc.data.WeatherRepository
 import io.github.painter99.wswolomouc.db.AppDatabase
 import io.github.painter99.wswolomouc.db.MeasurementDao
+import io.github.painter99.wswolomouc.update.DataStoreUpdateStore
+import io.github.painter99.wswolomouc.update.UpdateChecker
+import io.github.painter99.wswolomouc.update.UpdateStore
 import io.github.painter99.wswolomouc.ui.DataStoreThemeStore
 import io.github.painter99.wswolomouc.ui.ThemeStore
 import java.util.concurrent.TimeUnit
@@ -83,4 +87,27 @@ object AppModule {
     @Singleton
     fun themeStore(@ApplicationContext context: Context): ThemeStore =
         DataStoreThemeStore(context)
+
+    /** Persistent update-check state (Pavel 29. 11. 2026, from v0.1.1). */
+    @Provides
+    @Singleton
+    fun updateStore(@ApplicationContext context: Context): UpdateStore =
+        DataStoreUpdateStore(context)
+
+    /**
+     * Daily GitHub releases check (Pavel 29. 11. 2026). The version comes
+     * from BuildConfig so versionName stays the single source of truth.
+     */
+    @Provides
+    @Singleton
+    fun updateChecker(
+        client: OkHttpClient,
+        store: UpdateStore,
+        clock: () -> Long
+    ): UpdateChecker = UpdateChecker(
+        client = client,
+        currentVersion = BuildConfig.VERSION_NAME,
+        store = store,
+        clock = clock
+    )
 }

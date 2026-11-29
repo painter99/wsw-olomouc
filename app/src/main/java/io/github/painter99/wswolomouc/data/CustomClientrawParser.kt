@@ -42,19 +42,36 @@ object CustomClientrawParser {
         if (scalar(raw, "rainunit") != "mm") return null
         val sensorLost = scalar(raw, "SensorContactLost")
         if (sensorLost != null && sensorLost != "0") return null
-        val temp = scalar(raw, "temp")?.toFloatOrNull() ?: return null
+        val temp = numeric(raw, "temp") ?: return null
 
         return CustomClientrawMeasurement(
             temperatureC = temp,
-            humidityPct = scalar(raw, "hum")?.toFloatOrNull()?.toInt(),
-            pressureHpa = scalar(raw, "press")?.toFloatOrNull(),
-            windSpeedKmh = scalar(raw, "wspeed")?.toFloatOrNull(),
-            windDirDeg = scalar(raw, "bearing")?.toFloatOrNull()?.toInt(),
-            windGustKmh = scalar(raw, "wgust")?.toFloatOrNull(),
-            rainTodayMm = scalar(raw, "rfall")?.toFloatOrNull(),
+            humidityPct = numeric(raw, "hum")?.toInt(),
+            pressureHpa = numeric(raw, "press"),
+            windSpeedKmh = numeric(raw, "wspeed"),
+            windDirDeg = numeric(raw, "bearing")?.toInt(),
+            windGustKmh = numeric(raw, "wgust"),
+            rainTodayMm = numeric(raw, "rfall"),
             measuredAtEpochMs = timeUtcMs(raw)
         )
     }
+
+    /**
+     * Leading numeric value of a labeled field (2026-11-29 format change,
+     * WeatherDisplay 10.37R b81): values now carry UNITS inside the quoted
+     * string ("temp":"-7.3°C", "press":"1035.5 hpa", "bearing":"251 °",
+     * "rfall":"  0.0 mm"). The number must START the value (after optional
+     * whitespace) — a number buried in text ("error 404") does NOT match
+     * (R1 finding #3). Encoding-independent: the payload is cp1250, unit
+     * bytes are never part of the matched number.
+     */
+    private val NUMERIC_PREFIX = Regex("^\\s*[-+]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)")
+
+    private fun numeric(raw: String, key: String): Float? =
+        scalar(raw, key)
+            ?.let { NUMERIC_PREFIX.find(it)?.value }
+            ?.trim()
+            ?.toFloatOrNull()
 
     /**
      * Extracts a scalar value for [key] from the flat JSON, handling both

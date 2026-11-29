@@ -45,11 +45,12 @@ data class WidgetState(
  *     measurements (honest staleness). The average is a spatial estimate for
  *     Olomouc — NEVER described as a "more accurate measurement" (F2.5
  *     wording rule). The formula is disclosed in the app (transparency).
- *  2. OTHERWISE the PRIMARY station (Infopocasi) always wins as long as it
- *     has any temperature — even a stale one (Pavel: "jinak jede vlevo
- *     infopocasi"); its staleness is shown honestly (F2.4/G6).
- *  3. Only when the primary has no temperature -> newest available value.
- *  4. No data at all -> OFFLINE, no value (G6).
+ *  2. OTHERWISE the NEWEST available temperature wins, regardless of station
+ *     (revised Pavel 29. 11. 2026: the previous rule let a stale Infopocasi
+ *     from cache beat a much fresher ČHMÚ value on the left side — e.g.
+ *     Infopocasi 6 h old vs ČHMÚ 45 min); its staleness is shown honestly
+ *     (F2.4/G6).
+ *  3. No data at all -> OFFLINE, no value (G6).
  */
 object WidgetSynthesis {
 
@@ -90,12 +91,12 @@ object WidgetSynthesis {
                 )
             }
             else -> {
-                val primary = measurements[Sources.STATION_INFOPOCASI]
-                    ?.takeIf { it.temperatureC != null }
-                val chosen = primary
-                    ?: measurements.values
-                        .filter { it.temperatureC != null }
-                        .maxByOrNull { it.measuredAtMs }
+                // Revised Pavel 29. 11. 2026: the NEWEST available temperature
+                // wins — no fixed primary preference. A stale Infopocasi from
+                // cache must never beat a fresher ČHMÚ value on the left side.
+                val chosen = measurements.values
+                    .filter { it.temperatureC != null }
+                    .maxByOrNull { it.measuredAtMs }
                 when (chosen) {
                     null -> WidgetState(
                         temperatureC = null,

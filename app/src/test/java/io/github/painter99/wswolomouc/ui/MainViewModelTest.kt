@@ -19,6 +19,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import io.github.painter99.wswolomouc.update.UpdateStore
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -85,7 +86,8 @@ class MainViewModelTest {
         dao: MeasurementDao = FakeDao(),
         primary: StationMeasurement? = null,
         secondary: StationMeasurement? = null,
-        themeStore: ThemeStore = FakeThemeStore()
+        themeStore: ThemeStore = FakeThemeStore(),
+        updateStore: UpdateStore = FakeUpdateStore()
     ): MainViewModel {
         val repo = WeatherRepository(
             sources = listOf(
@@ -95,7 +97,16 @@ class MainViewModelTest {
             dao = dao,
             clock = { now }
         )
-        return MainViewModel(repo, themeStore, clock = { now })
+        return MainViewModel(repo, themeStore, updateStore, clock = { now })
+    }
+
+    private class FakeUpdateStore : UpdateStore {
+        private var lastCheck = 0L
+        private var available: String? = null
+        override suspend fun lastCheckAtMs(): Long = lastCheck
+        override suspend fun setLastCheckAtMs(ms: Long) { lastCheck = ms }
+        override suspend fun availableVersion(): String? = available
+        override suspend fun setAvailableVersion(version: String?) { available = version }
     }
 
     private class FakeThemeStore : ThemeStore {
@@ -179,7 +190,7 @@ class MainViewModelTest {
         val repo = WeatherRepository(
             listOf(primary, FakeSource(Sources.STATION_CHMU, null)), dao, clock = { now }
         )
-        val vm = MainViewModel(repo, FakeThemeStore(), clock = { now })
+        val vm = MainViewModel(repo, FakeThemeStore(), FakeUpdateStore(), clock = { now })
         awaitLoaded(vm)
 
         assertEquals(0, primary.fetchCount)
@@ -195,7 +206,7 @@ class MainViewModelTest {
         val repo = WeatherRepository(
             listOf(primary, FakeSource(Sources.STATION_CHMU, null)), dao, clock = { now }
         )
-        val vm = MainViewModel(repo, FakeThemeStore(), clock = { now })
+        val vm = MainViewModel(repo, FakeThemeStore(), FakeUpdateStore(), clock = { now })
         awaitLoaded(vm)      // init: fresh cache -> no network
         vm.refresh()         // manual #1: fetches (data age 4 min)
         awaitLoaded(vm)      // single-flight: #1 must FINISH before #2
@@ -340,5 +351,51 @@ class MainViewModelTest {
         assertEquals(ThemeMode.SYSTEM, vm.themeMode.first())
         vm.setTheme(ThemeMode.DARK)
         assertEquals(ThemeMode.DARK, vm.themeMode.first())
+    }
+
+    // --- update banner (Pavel 29. 11. 2026; R1 findings #1/#4/#7) --------------
+    @Test
+    fun updateBanner_shownWhenNewerVersionPersisted() = runTest {
+        val store = FakeUpdateStore()
+        store.setAvailableVersion("99.0.0") // always newer than the build
+        val vm = viewModel(updateStore = store)
+        val state = awaitLoaded(vm)
+        assertEquals("99.0.0", state.updateAvailable)
+    }
+
+    @Test
+    fun updateBanner_hiddenWhenTagNotNewerThanInstalled() = runTest {
+        // R1 finding #4: a persisted tag that is not newer than the running
+        // app (e.g. after installing the advertised release) never shows.
+        val store = FakeUpdateStore()
+        store.setAvailableVersion("0.0.1")
+        val vm = viewModel(updateStore = store)
+        val state = awaitLoaded(vm)
+        assertNull(state.updateAvailable)
+    }
+
+    @Test
+    fun updateBanner_survivesWeatherRefresh() = runTest {
+        // R1 finding #1 / R2 finding #3: a weather refresh replaces the whole
+        // state — it must not erase the banner. The test asserts a NEW refresh
+        // actually completed (fetch counter) before checking the banner.
+        val store = FakeUpdateStore()
+        store.setAvailableVersion("99.0.0")
+        val dao = FakeDao()
+        dao.insert(measurement(Sources.STATION_INFOPOCASI, now - 4 * 60_000L).toEntity())
+        val primary = FakeSource(
+            Sources.STATION_INFOPOCASI, measurement(Sources.STATION_INFOPOCASI, now - 4 * 60_000L)
+        )
+        val secondary = FakeSource(
+            Sources.STATION_CHMU, measurement(Sources.STATION_CHMU, now - 4 * 60_000L)
+        )
+        val repo = WeatherRepository(listOf(primary, secondary), dao, clock = { now })
+        val vm = MainViewModel(repo, FakeThemeStore(), store, clock = { now })
+        awaitLoaded(vm)
+        val fetchesBefore = primary.fetchCount + secondary.fetchCount
+        vm.refresh()
+        awaitLoaded(vm)
+        assertTrue(primary.fetchCount + secondary.fetchCount > fetchesBefore)
+        assertEquals("99.0.0", vm.uiState.value.updateAvailable)
     }
 }

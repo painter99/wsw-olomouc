@@ -197,6 +197,21 @@ fun MainContent(
         state.rateLimitMessage?.let {
             Text(it, style = MaterialTheme.typography.bodySmall)
         }
+        // Update banner (Pavel 29. 11. 2026, active from v0.1.1): the daily
+        // check runs in the periodic sync; here we only surface its result.
+        state.updateAvailable?.let { version ->
+            val context = LocalContext.current
+            TextButton(onClick = {
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(Sources.RELEASES_PAGE_URL))
+                )
+            }) {
+                Text(
+                    "Nová verze $version je k dispozici – otevřít stránku vydání",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
         // Round 4 (Pavel 23. 9.): the long explanation is collapsed behind a
         // toggle — the screen stays clean, details on demand.
         var detailsExpanded by remember { mutableStateOf(false) }
@@ -236,10 +251,10 @@ fun MainContent(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    text = "Pokud jsou poslední dostupná data ze stanice " +
-                        "ČHMÚ starší než 30 minut, aplikace průměr obou " +
-                        "stanic nepoužije a widget zobrazí pouze data ze " +
-                        "stanice Infopocasi.",
+                    text = "Pokud některá ze stanic nemá aktuální data " +
+                        "(starší než 30 minut), aplikace průměr obou stanic " +
+                        "nepoužije a widget zobrazí nejnovější dostupnou " +
+                        "hodnotu — bez ohledu na to, ze které stanice pochází.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

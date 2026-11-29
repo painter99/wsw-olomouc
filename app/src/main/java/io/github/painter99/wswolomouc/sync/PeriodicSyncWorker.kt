@@ -5,7 +5,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.glance.appwidget.updateAll
 import dagger.hilt.android.EntryPointAccessors
+import io.github.painter99.wswolomouc.Sources
 import io.github.painter99.wswolomouc.data.WeatherRepository
+import io.github.painter99.wswolomouc.update.UpdateChecker
 import io.github.painter99.wswolomouc.widget.WswWidget
 import io.github.painter99.wswolomouc.widget.WidgetEntryPoint
 
@@ -27,13 +29,21 @@ class PeriodicSyncWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val repository = EntryPointAccessors
+        val entryPoint = EntryPointAccessors
             .fromApplication(applicationContext, WidgetEntryPoint::class.java)
-            .weatherRepository()
+        val repository = entryPoint.weatherRepository()
 
         return try {
             repository.refresh()
             WswWidget().updateAll(applicationContext)
+            // Daily update check (Pavel 29. 11. 2026, from v0.1.1) — piggybacks
+            // on the periodic sync; failures are silent and must never break
+            // the weather sync.
+            try {
+                entryPoint.updateChecker().checkIfNeeded(Sources.RELEASES_API_URL)
+            } catch (t: Throwable) {
+                // best-effort only
+            }
             Result.success()
         } catch (t: Throwable) {
             Result.success()

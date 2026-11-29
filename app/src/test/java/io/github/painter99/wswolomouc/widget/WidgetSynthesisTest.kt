@@ -9,11 +9,11 @@ import org.junit.Test
 /**
  * Widget synthesis tests (F2.5 revision, Pavel 23. 9. 2026) — pure JVM.
  *
- * Rules under test:
- *  - both stations fresh (<= 30 min) -> arithmetic mean + badge "Ø 2 stanice"
- *  - OTHERWISE the PRIMARY station (Infopocasi) always wins as long as it has
- *    any temperature — even when stale (Pavel: "jinak jede vlevo infopocasi")
- *  - only when Infopocasi has no temperature at all -> newest available value
+ * Rules under test (revised Pavel 29. 11. 2026):
+ *  - both stations fresh (<= 30 min) -> freshness-weighted mean + badge "Ø 2 stanice"
+ *  - OTHERWISE the NEWEST available temperature wins, regardless of station
+ *    (Pavel 29. 11.: a stale Infopocasi must never beat a fresher ČHMÚ
+ *    value on the left side — e.g. Infopocasi 6 h old vs ČHMÚ 45 min)
  *  - no data at all -> OFFLINE, no value (G6)
  */
 class WidgetSynthesisTest {
@@ -100,32 +100,42 @@ class WidgetSynthesisTest {
     }
 
     /**
-     * Pavel 23. 9.: "jinak jede vlevo infopocasi" — a fresh CHMU value must
-     * NOT override the primary station; the primary wins whenever it has any
-     * temperature, and its staleness is shown honestly.
+     * Pavel 29. 11.: the left side must show the MOST CURRENT value. A stale
+     * Infopocasi (from cache/memory) must NOT beat a fresher ČHMÚ value.
      */
     @Test
-    fun otherwise_primaryAlwaysWins_evenWhenStaleAndSecondaryFresh() {
+    fun otherwise_newestWins_staleInfopocasiVsFreshChmu() {
         val s = synthesize(
             infopocasi = measurement(Sources.STATION_INFOPOCASI, 19.0f, 120),
             chmu = measurement(Sources.STATION_CHMU, 18.0f, 12)
         )
-        assertEquals(19.0f, s.temperatureC!!, 0.001f)
-        assertEquals("Infopocasi", s.badge)
-        assertEquals(WidgetStatus.STALE, s.status)
-        assertEquals(now - 120 * minute, s.measuredAtMs)
+        assertEquals(18.0f, s.temperatureC!!, 0.001f)
+        assertEquals("ČHMÚ Holice", s.badge)
+        assertEquals(WidgetStatus.OK, s.status)
+        assertEquals(now - 12 * minute, s.measuredAtMs)
     }
-
     @Test
-    fun bothStale_primaryWins_withStaleStatus() {
+    fun bothStale_newestWins_withStaleStatus() {
         val s = synthesize(
             infopocasi = measurement(Sources.STATION_INFOPOCASI, 15.0f, 90),
             chmu = measurement(Sources.STATION_CHMU, 14.0f, 45)
         )
-        assertEquals(15.0f, s.temperatureC!!, 0.001f)
-        assertEquals("Infopocasi", s.badge)
+        assertEquals(14.0f, s.temperatureC!!, 0.001f)
+        assertEquals("ČHMÚ Holice", s.badge)
         assertEquals(WidgetStatus.STALE, s.status)
-        assertEquals(now - 90 * minute, s.measuredAtMs)
+        assertEquals(now - 45 * minute, s.measuredAtMs)
+    }
+    /** Pavel 29. 11., the reported real-world case: 6 h old Infopocasi vs 45 min old ČHMÚ. */
+    @Test
+    fun pavel2911_infopocasi6h_vs_chmu45min_showsChmu() {
+        val s = synthesize(
+            infopocasi = measurement(Sources.STATION_INFOPOCASI, 11.1f, 360),
+            chmu = measurement(Sources.STATION_CHMU, 7.1f, 45)
+        )
+        assertEquals(7.1f, s.temperatureC!!, 0.001f)
+        assertEquals("ČHMÚ Holice", s.badge)
+        assertEquals(WidgetStatus.STALE, s.status)
+        assertEquals(now - 45 * minute, s.measuredAtMs)
     }
 
     @Test

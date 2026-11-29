@@ -47,4 +47,13 @@ object Sources {
 
     /** CHMU open data license (CC BY 4.0) — attribution must be visible. */
     const val CHMU_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+
+    // --- Update check (Pavel 29. 11. 2026, active from v0.1.1) --------------
+    // One public GET per day from the periodic sync; no credentials.
+
+    /** GitHub API: latest release of this repo (tag_name is compared). */
+    const val RELEASES_API_URL = "https://api.github.com/repos/painter99/wsw-olomouc/releases/latest"
+
+    /** Human-visible releases page (opened from the in-app banner). */
+    const val RELEASES_PAGE_URL = "https://github.com/painter99/wsw-olomouc/releases/latest"
 }

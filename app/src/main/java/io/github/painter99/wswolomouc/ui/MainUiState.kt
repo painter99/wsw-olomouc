@@ -82,7 +82,12 @@ data class MainUiState(
      * Temperature trend of the PRIMARY station for 1 h / 3 h / 6 h windows
      * (M1.7-trend, Pavel 23. 9.); empty when the primary has no data.
      */
-    val trends: List<TrendItem> = emptyList()
+    val trends: List<TrendItem> = emptyList(),
+    /**
+     * Non-null = a newer release exists on GitHub (update check, Pavel
+     * 29. 11. 2026, from v0.1.1); value is the discovered version tag.
+     */
+    val updateAvailable: String? = null
 )
 
 object MainUiStateMapper {

@@ -1,0 +1,160 @@
+package io.github.painter99.wswolomouc.update
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+private val Context.updateDataStore by preferencesDataStore(name = "wsw_update")
+
+/**
+ * Pure dotted-version comparison ("0.1.0" vs "v0.1.1"). Non-numeric segments
+ * count as 0; a shorter version is padded with zeros ("0.2" == "0.2.0").
+ * A leading "v" (GitHub tag convention) is ignored.
+ */
+object AppVersion {
+
+    fun isNewer(current: String, candidate: String?): Boolean {
+        if (candidate.isNullOrBlank()) return false
+        val a = parse(current)
+        val b = parse(candidate)
+        val size = maxOf(a.size, b.size)
+        for (i in 0 until size) {
+            val x = a.getOrElse(i) { 0 }
+            val y = b.getOrElse(i) { 0 }
+            if (y != x) return y > x
+        }
+        return false
+    }
+
+    private fun parse(version: String): List<Int> =
+        version.trim().removePrefix("v").removePrefix("V")
+            .split('.')
+            .map { segment -> segment.takeWhile { it.isDigit() }.toIntOrNull() ?: 0 }
+}
+
+/** Minimal extraction of "tag_name" from the GitHub releases/latest JSON. */
+object ReleaseJson {
+
+    fun tagName(raw: String): String? =
+        Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").find(raw)?.groupValues?.get(1)
+}
+
+/** Persistent state of the update check (last run + discovered version). */
+interface UpdateStore {
+    suspend fun lastCheckAtMs(): Long
+    suspend fun setLastCheckAtMs(ms: Long)
+    suspend fun availableVersion(): String?
+    suspend fun setAvailableVersion(version: String?)
+}
+
+/** DataStore-backed [UpdateStore] — survives process death like the rate limiter. */
+@Singleton
+class DataStoreUpdateStore @Inject constructor(
+    @ApplicationContext private val context: Context
+) : UpdateStore {
+
+    override suspend fun lastCheckAtMs(): Long = try {
+        context.updateDataStore.data.first()[KEY_LAST_CHECK] ?: 0L
+    } catch (e: Exception) {
+        0L // defense in depth: a broken store only re-enables the check
+    }
+
+    override suspend fun setLastCheckAtMs(ms: Long) {
+        try {
+            context.updateDataStore.edit { it[KEY_LAST_CHECK] = ms }
+        } catch (e: Exception) {
+            // update state is best-effort; never break the caller
+        }
+    }
+
+    override suspend fun availableVersion(): String? = try {
+        context.updateDataStore.data.first()[KEY_AVAILABLE]
+    } catch (e: Exception) {
+        null
+    }
+
+    override suspend fun setAvailableVersion(version: String?) {
+        try {
+            context.updateDataStore.edit { prefs ->
+                if (version == null) prefs.remove(KEY_AVAILABLE)
+                else prefs[KEY_AVAILABLE] = version
+            }
+        } catch (e: Exception) {
+            // update state is best-effort; never break the caller
+        }
+    }
+
+    private companion object {
+        val KEY_LAST_CHECK = longPreferencesKey("upd_last_check_ms")
+        val KEY_AVAILABLE = stringPreferencesKey("upd_available_version")
+    }
+}
+
+/**
+ * Daily update check against the GitHub releases of this repo
+ * (Pavel 29. 11. 2026, active from v0.1.1).
+ *
+ * Runs inside the periodic WorkManager sync; network or parse failures are
+ * SILENT — the update check must never break the weather sync (F1.4
+ * defense-in-depth style). At most one request per [CHECK_INTERVAL_MS].
+ * No credentials, no telemetry: one public GET to api.github.com.
+ */
+class UpdateChecker @Inject constructor(
+    private val client: OkHttpClient,
+    private val currentVersion: String,
+    private val store: UpdateStore,
+    private val clock: () -> Long = System::currentTimeMillis
+) {
+
+    /**
+     * Runs the check when due and persists the result. Returns the newer
+     * version tag when one is available (also from a previous, still-valid
+     * check), null otherwise.
+     */
+    suspend fun checkIfNeeded(url: String): String? = withContext(Dispatchers.IO) {
+        val now = clock()
+        if (now - store.lastCheckAtMs() < CHECK_INTERVAL_MS) return@withContext store.availableVersion()
+        store.setLastCheckAtMs(now)
+        val latest = try {
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", "WSW-Olomouc-update-check")
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) null
+                else response.body?.string()?.let { ReleaseJson.tagName(it) }
+            }
+        } catch (e: Exception) {
+            null
+        }
+        when {
+            latest == null -> store.availableVersion()
+            AppVersion.isNewer(currentVersion, latest) -> {
+                store.setAvailableVersion(latest)
+                latest
+            }
+            else -> {
+                store.setAvailableVersion(null)
+                null
+            }
+        }
+    }
+
+    /** Last persisted result of a check (the UI banner reads this). */
+    suspend fun availableVersion(): String? = store.availableVersion()
+
+    companion object {
+        /** At most one GitHub request per day. */
+        const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+    }
+}

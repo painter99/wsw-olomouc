@@ -7,6 +7,7 @@ import io.github.painter99.wswolomouc.Sources
 import io.github.painter99.wswolomouc.data.WeatherRepository
 import io.github.painter99.wswolomouc.ui.Trend
 import io.github.painter99.wswolomouc.ui.TrendItem
+import io.github.painter99.wswolomouc.update.UpdateStore
 import javax.inject.Inject
 import kotlin.math.ceil
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 class MainViewModel @Inject constructor(
     private val repository: WeatherRepository,
     private val themeStore: ThemeStore,
+    private val updateStore: UpdateStore,
     private val clock: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
@@ -38,6 +40,18 @@ class MainViewModel @Inject constructor(
     }
 
     init {
+        viewModelScope.launch {
+            // Update banner (Pavel 29. 11. 2026): the check itself runs in the
+            // periodic sync worker; here we only surface the persisted result.
+            val available = try {
+                updateStore.availableVersion()
+            } catch (t: Throwable) {
+                null
+            }
+            if (!available.isNullOrBlank()) {
+                _uiState.value = _uiState.value.copy(updateAvailable = available)
+            }
+        }
         viewModelScope.launch {
             // Cache-first (NF3; round 6): show the last known values
             // IMMEDIATELY — the startup spinner must never wait for the

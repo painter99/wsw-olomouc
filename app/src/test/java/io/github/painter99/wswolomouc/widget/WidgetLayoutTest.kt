@@ -157,21 +157,21 @@ class WidgetLayoutTest {
     }
 
     @Test
-    fun otherwise_primaryWins_evenWhenStale_secondaryFromPrimary() {
+    fun otherwise_newestWins_staleInfopocasi_secondaryFromChmu() {
         val s = build(
             infopocasi = measurement(Sources.STATION_INFOPOCASI, 12.0f, 120),
             chmu = measurement(
                 Sources.STATION_CHMU, 18.0f, 12, humidityPct = 68, windMs = 4.0f, rainDailyMm = 0.2f
             )
         )
-        // Pavel 23. 9.: "jinak jede vlevo infopocasi" — the primary wins even
-        // when stale; the fresh CHMU value does NOT override it.
-        assertEquals("Infopocasi", s.left.badge)
-        assertEquals(Sources.STATION_INFOPOCASI, s.left.sourceStation)
+        // Pavel 29. 11.: the NEWEST value wins on the left side — the fresh
+        // CHMU value overrides the stale Infopocasi cache.
+        assertEquals("ČHMÚ Holice", s.left.badge)
+        assertEquals(Sources.STATION_CHMU, s.left.sourceStation)
         // M1.8d (Pavel 24. 9.): single-source value keeps its "Měření" time.
         assertTrue(s.showLeftAge)
-        assertEquals(WidgetStatus.STALE, s.left.status)
-        assertEquals("12,0 °C", s.secondary[0].text)
+        assertEquals(WidgetStatus.OK, s.left.status)
+        assertEquals("18,0 °C", s.secondary[0].text)
         // Both stations still present; Infopocasi is the stale one.
         assertTrue(s.stations[0].isStale)
         assertFalse(s.stations[1].isStale)

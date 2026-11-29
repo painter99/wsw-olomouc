@@ -19,6 +19,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import io.github.painter99.wswolomouc.update.UpdateStore
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -95,7 +96,16 @@ class MainViewModelTest {
             dao = dao,
             clock = { now }
         )
-        return MainViewModel(repo, themeStore, clock = { now })
+        return MainViewModel(repo, themeStore, FakeUpdateStore(), clock = { now })
+    }
+
+    private class FakeUpdateStore : UpdateStore {
+        private var lastCheck = 0L
+        private var available: String? = null
+        override suspend fun lastCheckAtMs(): Long = lastCheck
+        override suspend fun setLastCheckAtMs(ms: Long) { lastCheck = ms }
+        override suspend fun availableVersion(): String? = available
+        override suspend fun setAvailableVersion(version: String?) { available = version }
     }
 
     private class FakeThemeStore : ThemeStore {
@@ -179,7 +189,7 @@ class MainViewModelTest {
         val repo = WeatherRepository(
             listOf(primary, FakeSource(Sources.STATION_CHMU, null)), dao, clock = { now }
         )
-        val vm = MainViewModel(repo, FakeThemeStore(), clock = { now })
+        val vm = MainViewModel(repo, FakeThemeStore(), FakeUpdateStore(), clock = { now })
         awaitLoaded(vm)
 
         assertEquals(0, primary.fetchCount)
@@ -195,7 +205,7 @@ class MainViewModelTest {
         val repo = WeatherRepository(
             listOf(primary, FakeSource(Sources.STATION_CHMU, null)), dao, clock = { now }
         )
-        val vm = MainViewModel(repo, FakeThemeStore(), clock = { now })
+        val vm = MainViewModel(repo, FakeThemeStore(), FakeUpdateStore(), clock = { now })
         awaitLoaded(vm)      // init: fresh cache -> no network
         vm.refresh()         // manual #1: fetches (data age 4 min)
         awaitLoaded(vm)      // single-flight: #1 must FINISH before #2

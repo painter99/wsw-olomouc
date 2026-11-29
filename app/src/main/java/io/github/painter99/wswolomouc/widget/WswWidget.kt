@@ -99,6 +99,9 @@ class WswWidget : GlanceAppWidget() {
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
     fun weatherRepository(): WeatherRepository
+
+    /** Daily update check (Pavel 29. 11. 2026) — used by the periodic sync worker. */
+    fun updateChecker(): io.github.painter99.wswolomouc.update.UpdateChecker
 }
 
 /** Standard receiver wiring declared in AndroidManifest.xml. */

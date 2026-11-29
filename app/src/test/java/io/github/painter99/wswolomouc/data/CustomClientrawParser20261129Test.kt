@@ -2,6 +2,7 @@ package io.github.painter99.wswolomouc.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
 
@@ -57,5 +58,21 @@ class CustomClientrawParser20261129Test {
         val m = CustomClientrawParser.parse(old)
         assertNotNull(m)
         assertEquals(13.6f, m!!.temperatureC!!, 0.01f)
+    }
+
+    /** R1 finding #3: a number buried in text must NOT be extracted. */
+    @Test
+    fun parse_numberBuriedInText_isRejected() {
+        val raw = fixture().replace(Regex("\"hum\":\"[^\"]*\""), "\"hum\":\"error 404\"")
+        val m = CustomClientrawParser.parse(raw)
+        assertNotNull(m) // temp still parses, so the file itself stays usable
+        assertNull(m!!.humidityPct)
+    }
+
+    /** R1 finding #3: a leading short decimal ("-​.5") parses with its sign. */
+    @Test
+    fun parse_shortDecimalWithSign_isAccepted() {
+        val raw = fixture().replace(Regex("\"temp\":\"[^\"]*\""), "\"temp\":\"-.5°C\"")
+        assertEquals(-0.5f, CustomClientrawParser.parse(raw)!!.temperatureC!!, 0.01f)
     }
 }

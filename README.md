@@ -18,7 +18,7 @@
 How the app uses them:
 
 - **Infopocasi is the primary source** (minute-level freshness); **CHMI serves for comparison and as a fallback**.
-- The widget **synthesizes both stations** when both are fresh (≤ 30 min): the temperature is a **freshness-weighted average** with weight `1/(age + 15 min)`, shown with a `Ø 2 stations` badge. If the latest CHMI measurement is older than 30 minutes, the widget shows **Infopocasi only**.
+- The widget **synthesizes both stations** when both are fresh (≤ 30 min): the temperature is a **freshness-weighted average** with weight `1/(age + 15 min)`, shown with a `Ø 2 stations` badge. When either station's latest measurement is older than 30 minutes, no average is shown — the widget displays the **newest available value**, whichever station it comes from (since v0.1.1).
 - **Precipitation is the daily total** (since local midnight) for both sources.
 - **Manual refresh is rate-limited**: at most one request per source per 10 minutes. The limit **persists across app restarts** (it must not be bypassed via the widget refresh button), and a skipped refresh says so honestly: *"Update skipped – manual update available in Y min"*.
 - A station measurement is always shown with its **measurement time**; stale data is marked with an orange dot rather than hidden.

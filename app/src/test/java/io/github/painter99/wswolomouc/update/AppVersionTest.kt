@@ -65,6 +65,13 @@ class AppVersionTest {
         assertFalse(AppVersion.isNewer("0.1.0", "0.1.x"))
         assertFalse(AppVersion.isNewer("0.1.1", "0.1.x"))
     }
+
+    /** R1 finding #5: a partially numeric segment is 0, never its digit prefix. */
+    @Test
+    fun partiallyNumericSegment_countsAsZero() {
+        assertFalse(AppVersion.isNewer("0.1.0", "0.1.2garbage"))
+        assertFalse(AppVersion.isNewer("0.1.3", "0.1.2garbage"))
+    }
 }
 
 class ReleaseJsonTest {

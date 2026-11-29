@@ -251,10 +251,10 @@ fun MainContent(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    text = "Pokud jsou poslední dostupná data ze stanice " +
-                        "ČHMÚ starší než 30 minut, aplikace průměr obou " +
-                        "stanic nepoužije a widget zobrazí pouze data ze " +
-                        "stanice Infopocasi.",
+                    text = "Pokud některá ze stanic nemá aktuální data " +
+                        "(starší než 30 minut), aplikace průměr obou stanic " +
+                        "nepoužije a widget zobrazí nejnovější dostupnou " +
+                        "hodnotu — bez ohledu na to, ze které stanice pochází.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

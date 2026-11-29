@@ -10,6 +10,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -39,7 +41,9 @@ object AppVersion {
     private fun parse(version: String): List<Int> =
         version.trim().removePrefix("v").removePrefix("V")
             .split('.')
-            .map { segment -> segment.takeWhile { it.isDigit() }.toIntOrNull() ?: 0 }
+            // Strict segment rule (R1 finding #5): a segment counts ONLY when
+            // it is fully numeric — "2garbage" is 0, never 2.
+            .map { segment -> segment.toIntOrNull() ?: 0 }
 }
 
 /** Minimal extraction of "tag_name" from the GitHub releases/latest JSON. */
@@ -116,36 +120,49 @@ class UpdateChecker @Inject constructor(
     private val clock: () -> Long = System::currentTimeMillis
 ) {
 
+    /** In-process guard: overlapping workers must not double-fetch (R1 finding #2). */
+    private val mutex = Mutex()
+
+    /** In-memory floor for the throttle — covers DataStore persistence failures. */
+    @Volatile
+    private var lastCheckInMemoryMs = 0L
+
     /**
      * Runs the check when due and persists the result. Returns the newer
      * version tag when one is available (also from a previous, still-valid
      * check), null otherwise.
      */
     suspend fun checkIfNeeded(url: String): String? = withContext(Dispatchers.IO) {
-        val now = clock()
-        if (now - store.lastCheckAtMs() < CHECK_INTERVAL_MS) return@withContext store.availableVersion()
-        store.setLastCheckAtMs(now)
-        val latest = try {
-            val request = Request.Builder()
-                .url(url)
-                .header("User-Agent", "WSW-Olomouc-update-check")
-                .build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) null
-                else response.body?.string()?.let { ReleaseJson.tagName(it) }
+        mutex.withLock {
+            val now = clock()
+            val lastCheck = maxOf(store.lastCheckAtMs(), lastCheckInMemoryMs)
+            if (now - lastCheck < CHECK_INTERVAL_MS) {
+                return@withLock store.availableVersion()
             }
-        } catch (e: Exception) {
-            null
-        }
-        when {
-            latest == null -> store.availableVersion()
-            AppVersion.isNewer(currentVersion, latest) -> {
-                store.setAvailableVersion(latest)
-                latest
-            }
-            else -> {
-                store.setAvailableVersion(null)
+            lastCheckInMemoryMs = now
+            store.setLastCheckAtMs(now)
+            val latest = try {
+                val request = Request.Builder()
+                    .url(url)
+                    .header("User-Agent", "WSW-Olomouc-update-check")
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) null
+                    else response.body?.string()?.let { ReleaseJson.tagName(it) }
+                }
+            } catch (e: Exception) {
                 null
+            }
+            when {
+                latest == null -> store.availableVersion()
+                AppVersion.isNewer(currentVersion, latest) -> {
+                    store.setAvailableVersion(latest)
+                    latest
+                }
+                else -> {
+                    store.setAvailableVersion(null)
+                    null
+                }
             }
         }
     }

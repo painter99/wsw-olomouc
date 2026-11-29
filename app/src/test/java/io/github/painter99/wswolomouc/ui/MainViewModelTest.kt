@@ -376,18 +376,26 @@ class MainViewModelTest {
 
     @Test
     fun updateBanner_survivesWeatherRefresh() = runTest {
-        // R1 finding #1: a weather refresh replaces the whole state — it must
-        // not erase the banner.
+        // R1 finding #1 / R2 finding #3: a weather refresh replaces the whole
+        // state — it must not erase the banner. The test asserts a NEW refresh
+        // actually completed (fetch counter) before checking the banner.
         val store = FakeUpdateStore()
         store.setAvailableVersion("99.0.0")
-        val vm = viewModel(
-            primary = measurement(Sources.STATION_INFOPOCASI),
-            secondary = measurement(Sources.STATION_CHMU),
-            updateStore = store
+        val dao = FakeDao()
+        dao.insert(measurement(Sources.STATION_INFOPOCASI, now - 4 * 60_000L).toEntity())
+        val primary = FakeSource(
+            Sources.STATION_INFOPOCASI, measurement(Sources.STATION_INFOPOCASI, now - 4 * 60_000L)
         )
+        val secondary = FakeSource(
+            Sources.STATION_CHMU, measurement(Sources.STATION_CHMU, now - 4 * 60_000L)
+        )
+        val repo = WeatherRepository(listOf(primary, secondary), dao, clock = { now })
+        val vm = MainViewModel(repo, FakeThemeStore(), store, clock = { now })
         awaitLoaded(vm)
+        val fetchesBefore = primary.fetchCount + secondary.fetchCount
         vm.refresh()
-        val state = awaitLoaded(vm)
-        assertEquals("99.0.0", state.updateAvailable)
+        awaitLoaded(vm)
+        assertTrue(primary.fetchCount + secondary.fetchCount > fetchesBefore)
+        assertEquals("99.0.0", vm.uiState.value.updateAvailable)
     }
 }

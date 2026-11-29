@@ -151,12 +151,14 @@ class MainViewModel @Inject constructor(
      * Persisted update-check result, revalidated against the installed
      * version (R1 finding #4): a tag that is not newer than the running app
      * (e.g. after the user installed the advertised release) never shows.
+     * R2 finding #1: a store READ failure keeps the current banner — only a
+     * successful read may clear it.
      */
     private suspend fun validatedAvailable(): String? = try {
         updateStore.availableVersion()
             ?.takeIf { AppVersion.isNewer(BuildConfig.VERSION_NAME, it) }
     } catch (t: Throwable) {
-        null
+        _uiState.value.updateAvailable
     }
 
     /** Trend arrows for the primary station (1 h / 3 h / 6 h, Pavel 23. 9.). */

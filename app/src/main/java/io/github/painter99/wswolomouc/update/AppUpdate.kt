@@ -81,11 +81,10 @@ class DataStoreUpdateStore @Inject constructor(
         }
     }
 
-    override suspend fun availableVersion(): String? = try {
+    override suspend fun availableVersion(): String? =
+        // R2 finding #1: read failures PROPAGATE so the UI can distinguish
+        // "no update" from "store unreadable" and keep its last banner.
         context.updateDataStore.data.first()[KEY_AVAILABLE]
-    } catch (e: Exception) {
-        null
-    }
 
     override suspend fun setAvailableVersion(version: String?) {
         try {
@@ -94,7 +93,7 @@ class DataStoreUpdateStore @Inject constructor(
                 else prefs[KEY_AVAILABLE] = version
             }
         } catch (e: Exception) {
-            // update state is best-effort; never break the caller
+            // write failures stay best-effort: the next daily check rewrites it
         }
     }
 
@@ -112,6 +111,11 @@ class DataStoreUpdateStore @Inject constructor(
  * SILENT — the update check must never break the weather sync (F1.4
  * defense-in-depth style). At most one request per [CHECK_INTERVAL_MS].
  * No credentials, no telemetry: one public GET to api.github.com.
+ *
+ * Known limitation (R2 finding #2, accepted 29. 11. 2026): the result is
+ * read by the UI at startup and after weather refreshes, not observed as a
+ * flow — a release discovered while the screen stays open appears at the
+ * next refresh or app start.
  */
 class UpdateChecker @Inject constructor(
     private val client: OkHttpClient,
@@ -129,15 +133,17 @@ class UpdateChecker @Inject constructor(
 
     /**
      * Runs the check when due and persists the result. Returns the newer
-     * version tag when one is available (also from a previous, still-valid
-     * check), null otherwise.
+     * version tag when one is available, null otherwise. EVERY returned tag
+     * (fresh or persisted) is validated against the installed version
+     * (R2 finding #4) — a throttled or failed check can never advertise a
+     * tag the running app already satisfies.
      */
     suspend fun checkIfNeeded(url: String): String? = withContext(Dispatchers.IO) {
         mutex.withLock {
             val now = clock()
             val lastCheck = maxOf(store.lastCheckAtMs(), lastCheckInMemoryMs)
             if (now - lastCheck < CHECK_INTERVAL_MS) {
-                return@withLock store.availableVersion()
+                return@withLock validated(store.availableVersion())
             }
             lastCheckInMemoryMs = now
             store.setLastCheckAtMs(now)
@@ -154,7 +160,7 @@ class UpdateChecker @Inject constructor(
                 null
             }
             when {
-                latest == null -> store.availableVersion()
+                latest == null -> validated(store.availableVersion())
                 AppVersion.isNewer(currentVersion, latest) -> {
                     store.setAvailableVersion(latest)
                     latest
@@ -167,8 +173,11 @@ class UpdateChecker @Inject constructor(
         }
     }
 
+    private fun validated(tag: String?): String? =
+        tag?.takeIf { AppVersion.isNewer(currentVersion, it) }
+
     /** Last persisted result of a check (the UI banner reads this). */
-    suspend fun availableVersion(): String? = store.availableVersion()
+    suspend fun availableVersion(): String? = validated(store.availableVersion())
 
     companion object {
         /** At most one GitHub request per day. */

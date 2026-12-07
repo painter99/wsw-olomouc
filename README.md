@@ -46,6 +46,10 @@ Kotlin, Jetpack Compose, Glance (widget), OkHttp, Room, DataStore, Hilt, WorkMan
 ./gradlew testDebugUnitTest   # unit tests
 ```
 
+`scripts/check.sh` is the review gate: it runs the same unit-test suite from the repo root.
+- On success it prints `CHECK OK` and exits 0; on any failure it prints `CHECK FAIL` and exits non-zero.
+- It requires the Android SDK: the repo has no `local.properties`, so the script exports `ANDROID_HOME=/opt/android-sdk` when that path exists.
+
 CI: GitHub Actions builds the app and runs the full unit-test suite on every push; full build logs are mirrored to the public `ci-logs` branch and a debug APK artifact is attached to every run. Pushing a `v*` tag additionally publishes a GitHub Release with a debug APK.
 
 ## License

@@ -1,4 +1,4 @@
-# CI run 138 — commit 7cd6142 — task/fdroid-repo-20261228
+# CI run 139 — commit 14e6645 — task/fdroid-repo-20261228
 
 ===== build_output.txt =====
 Downloading https://services.gradle.org/distributions/gradle-8.9-bin.zip
@@ -29,10 +29,10 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugResources
 > Task :app:kspDebugKotlin
 > Task :app:compileDebugKotlin
@@ -56,7 +56,7 @@ w: file:///home/runner/work/wsw-olomouc/wsw-olomouc/app/src/test/java/io/github/
 > Task :app:transformDebugUnitTestClassesWithAsm
 > Task :app:testDebugUnitTest
 
-BUILD SUCCESSFUL in 2m 4s
+BUILD SUCCESSFUL in 2m 6s
 31 actionable tasks: 31 executed
 
 ===== apk_build_output.txt =====
@@ -98,12 +98,12 @@ BUILD SUCCESSFUL in 2m 4s
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs
 > Task :app:mergeLibDexDebug
-> Task :app:mergeDebugJavaResource
-> Task :app:mergeProjectDexDebug
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
 
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -112,29 +112,107 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 59s
+BUILD SUCCESSFUL in 55s
 41 actionable tasks: 19 executed, 22 up-to-date
 
+===== signing_smoke_output.txt =====
+tr: write error: Broken pipe
+Generating 4,096 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 10,000 days
+	for: CN=WSW Olomouc F-Droid Repo, O=painter99, C=CZ
+tr: write error: Broken pipe
+Generating 4,096 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 10,000 days
+	for: CN=WSW Olomouc App Signing, O=painter99, C=CZ
+fdroid-repo (alias wswfdroid):
+  fingerprint (SHA-256): BCEAAC48E4EBE550218B3CD543E2C9508136267ACC09DE9A87086AA03007151F
+  keystore.p12 short hash: f11554df72513410
+  keystore.p12.b64 short hash: c7995f75defb5be4
+app (alias wswapp):
+  fingerprint (SHA-256): 0231A8E6A9449F9EC938B34FDAA4C3B371CC4FEAC3FECA834111D3224222484E
+  keystore.p12 short hash: 54eb441c9d68b4f1
+  keystore.p12.b64 short hash: b782ffe7d760abba
+
+Next, add two pairs of secrets in GitHub repository settings:
+  FDROID_KEYSTORE_BASE64 (contents of fdroid-repo/keystore.p12.b64)
+  FDROID_KEYSTORE_PASS   (contents of fdroid-repo/password.txt)
+  ANDROID_KEYSTORE_BASE64 (contents of app/keystore.p12.b64)
+  ANDROID_KEYSTORE_PASS   (contents of app/password.txt)
+For the *_PASS secrets use the value without the trailing newline, e.g.:
+  $(cat fdroid-repo/password.txt)
+See docs/fdroid-repo.md. Keep the files out of the repository.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:hiltAggregateDepsDebug UP-TO-DATE
+> Task :app:hiltJavaCompileDebug UP-TO-DATE
+> Task :app:transformDebugClassesWithAsm UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1s
+41 actionable tasks: 1 executed, 40 up-to-date
+expected app key fingerprint: 0231A8E6A9449F9EC938B34FDAA4C3B371CC4FEAC3FECA834111D3224222484E
+APK certificate fingerprint:  0231A8E6A9449F9EC938B34FDAA4C3B371CC4FEAC3FECA834111D3224222484E
+
 ===== junit summary =====
-<testsuite name="io.github.painter99.wswolomouc.SourcesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:46" hostname="runnervmee2he" time="0.063">
-<testsuite name="io.github.painter99.wswolomouc.data.ChmuDataSourceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.738">
-<testsuite name="io.github.painter99.wswolomouc.data.ChmuJsonParserTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.023">
-<testsuite name="io.github.painter99.wswolomouc.data.CustomClientrawParser20261129Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.018">
-<testsuite name="io.github.painter99.wswolomouc.data.CustomClientrawParserTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.008">
-<testsuite name="io.github.painter99.wswolomouc.data.InfopocasiDataSourceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.053">
-<testsuite name="io.github.painter99.wswolomouc.data.RateLimitStoreKeysTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.001">
-<testsuite name="io.github.painter99.wswolomouc.data.StationMeasurementMapperTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.001">
-<testsuite name="io.github.painter99.wswolomouc.data.WeatherRepositoryTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.061">
-<testsuite name="io.github.painter99.wswolomouc.sync.SyncScheduleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.001">
-<testsuite name="io.github.painter99.wswolomouc.ui.FeelsLikeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:47" hostname="runnervmee2he" time="0.003">
-<testsuite name="io.github.painter99.wswolomouc.ui.FormatTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.035">
-<testsuite name="io.github.painter99.wswolomouc.ui.MainUiStateMapperTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.003">
-<testsuite name="io.github.painter99.wswolomouc.ui.MainViewModelTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.253">
-<testsuite name="io.github.painter99.wswolomouc.ui.RelativeTimeFormatterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.005">
-<testsuite name="io.github.painter99.wswolomouc.ui.ThemeModeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.0">
-<testsuite name="io.github.painter99.wswolomouc.ui.TrendTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.003">
-<testsuite name="io.github.painter99.wswolomouc.update.AppVersionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.002">
-<testsuite name="io.github.painter99.wswolomouc.update.ReleaseJsonTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.001">
-<testsuite name="io.github.painter99.wswolomouc.widget.WidgetLayoutTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.011">
-<testsuite name="io.github.painter99.wswolomouc.widget.WidgetPaletteTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.002">
-<testsuite name="io.github.painter99.wswolomouc.widget.WidgetSynthesisTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:12:48" hostname="runnervmee2he" time="0.002">
+<testsuite name="io.github.painter99.wswolomouc.SourcesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:33" hostname="runnervmee2he" time="0.044">
+<testsuite name="io.github.painter99.wswolomouc.data.ChmuDataSourceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:33" hostname="runnervmee2he" time="0.689">
+<testsuite name="io.github.painter99.wswolomouc.data.ChmuJsonParserTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.022">
+<testsuite name="io.github.painter99.wswolomouc.data.CustomClientrawParser20261129Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.019">
+<testsuite name="io.github.painter99.wswolomouc.data.CustomClientrawParserTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.008">
+<testsuite name="io.github.painter99.wswolomouc.data.InfopocasiDataSourceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.047">
+<testsuite name="io.github.painter99.wswolomouc.data.RateLimitStoreKeysTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.data.StationMeasurementMapperTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.002">
+<testsuite name="io.github.painter99.wswolomouc.data.WeatherRepositoryTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.042">
+<testsuite name="io.github.painter99.wswolomouc.sync.SyncScheduleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.ui.FeelsLikeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.ui.FormatTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.031">
+<testsuite name="io.github.painter99.wswolomouc.ui.MainUiStateMapperTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.004">
+<testsuite name="io.github.painter99.wswolomouc.ui.MainViewModelTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.244">
+<testsuite name="io.github.painter99.wswolomouc.ui.RelativeTimeFormatterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.005">
+<testsuite name="io.github.painter99.wswolomouc.ui.ThemeModeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.ui.TrendTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.003">
+<testsuite name="io.github.painter99.wswolomouc.update.AppVersionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.update.ReleaseJsonTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.001">
+<testsuite name="io.github.painter99.wswolomouc.widget.WidgetLayoutTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.009">
+<testsuite name="io.github.painter99.wswolomouc.widget.WidgetPaletteTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.003">
+<testsuite name="io.github.painter99.wswolomouc.widget.WidgetSynthesisTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-28T14:44:34" hostname="runnervmee2he" time="0.001">
